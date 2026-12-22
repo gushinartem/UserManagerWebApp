@@ -1,13 +1,13 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace UserManager.Pages
 {
-    public class IndexModel : PageModel
+    public class RegisterModel : PageModel
     {
         public void OnGet()
         {
-
         }
     }
+
 }
