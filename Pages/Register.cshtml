@@ -2,4 +2,65 @@
 @model RegisterModel
 
 
-<p>It's register page</p>
+<div id="register-form-div" class="row justify-content-center"> 
+    <div class="col-12 col-sm-8 col-md-6 col-lg-4">
+        <h3>Sign up</h3>
+        <form method="post" >
+
+            <div class="mb-3">
+                <label asp-for="Input.FirstName" class="form-label"></label>
+                <input spellcheck="false" asp-for="Input.FirstName" class="form-control" />
+                <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Input.LastName" class="form-label"></label>
+                <input spellcheck="false" asp-for="Input.LastName" class="form-control" />
+                <span asp-validation-for="Input.LastName" class="text-danger"></span>
+            </div>
+            
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label"></label>
+                <input spellcheck="false" asp-for="Input.Email" class="form-control" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Occupation" class="form-label"></label>
+                <input spellcheck="false" asp-for="Input.Occupation" class="form-control" />
+                <span asp-validation-for="Input.Occupation" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Company" class="form-label"></label>
+                <input spellcheck="false" asp-for="Input.Company" class="form-control" />
+                <span asp-validation-for="Input.Company" class="text-danger"></span>
+
+            </div>
+
+
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label"></label>
+                <input spellcheck="false" asp-for="Input.Password" class="form-control" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                <input spellcheck="false" asp-for="Input.ConfirmPassword" class="form-control" />
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <button type="submit" class="btn btn-primary w-100 mt-3">Sign up</button>
+        </form>
+    </div>
+    
+</div>
+
+<a asp-page="Login">Login</a>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial"/>
+}

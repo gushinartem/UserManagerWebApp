@@ -1,6 +1,61 @@
 ﻿@page
 @model LoginModel
+@using UserManager.Enums
+<div id="register-form-div" class="row justify-content-center">
+    <div class="col-12 col-sm-8 col-md-6 col-lg-4">
+        <h3>Sign up</h3>
+        <form method="post">
 
-<p>It's login page</p>
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label"></label>
+                <input spellcheck="false" asp-for="Input.Email" class="form-control" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label"></label>
+                <input spellcheck="false" asp-for="Input.Password" class="form-control" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="form-check">
+                <input asp-for="Input.RememberMe" class="form-check-input" />
+                <label asp-for="Input.RememberMe" class="form-check-label"></label>
+            </div>
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <button type="submit" class="btn btn-primary w-100 mt-3">Sign in</button>
+        </form>
+    </div>
+
+</div>
+
 <a asp-page="Register">Register</a>
-<a asp-page="UserManager">Login</a>
+
+@if (TempData["Status"] is int statusCode)
+{
+
+    // since tempdata will be cleared only after the data is read 
+    // check the instance that is saved as statusmessage enum
+    var status = (StatusMessageEnum)statusCode;
+    if(status == StatusMessageEnum.SuccessRegister || status == StatusMessageEnum.SomthingWentWrong  || status == StatusMessageEnum.AccountBlocked)
+    {
+        Console.WriteLine("I'm here '");
+        var (text, color) = StatusMessage.Get(status);
+
+        <div id="status-toast" class="toast position-fixed top-0 end-0 m-3 text-bg-@color"
+             role="alert" data-bs-delay="3000" data-bs-animation="true">
+            <div class="toast-body">@text</div>
+        </div>
+    }
+}
+
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const toast = document.getElementById("status-toast");
+
+        // the pop up message in the top right corner
+        if (toast) new bootstrap.Toast(toast).show();
+    </script>
+}
