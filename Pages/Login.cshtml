@@ -36,9 +36,9 @@
     // since tempdata will be cleared only after the data is read 
     // check the instance that is saved as statusmessage enum
     var status = (StatusMessageEnum)statusCode;
-    if(status == StatusMessageEnum.SuccessRegister || status == StatusMessageEnum.SomthingWentWrong  || status == StatusMessageEnum.AccountBlocked)
+    if(status == StatusMessageEnum.SuccessRegister || status == StatusMessageEnum.SomethingWentWrong  || status == StatusMessageEnum.AccountBlocked)
     {
-        Console.WriteLine("I'm here '");
+        
         var (text, color) = StatusMessage.Get(status);
 
         <div id="status-toast" class="toast position-fixed top-0 end-0 m-3 text-bg-@color"

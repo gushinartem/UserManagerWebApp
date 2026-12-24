@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
 using System.ComponentModel.DataAnnotations;
+using System.Data.Common;
+using UserManager.Enums;
 using UserManager.Services;
 
 namespace UserManager.Pages
@@ -36,13 +39,24 @@ namespace UserManager.Pages
             {
                 return Page();
             }
-            string? error = await _userService.LogInAsync(Input.Email, Input.Password, Input.RememberMe);
-            if(error is null)
+
+            try
             {
-                return RedirectToPage("/usermanager");
+                string? error = await _userService.LogInAsync(Input.Email, Input.Password, Input.RememberMe);
+                if (error is null)
+                {
+                    return RedirectToPage("/usermanager");
+                }
+                ModelState.AddModelError(string.Empty, error);
+                return Page();
             }
-            ModelState.AddModelError(string.Empty, error);
-            return Page();
+            catch (Exception ex) when (ex is DbException or DbUpdateException)
+            {
+                Console.WriteLine("exception");
+                TempData["Status"] = (int)StatusMessageEnum.SomethingWentWrong;
+                return Page();
+            }
+            
         }
 
 

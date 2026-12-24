@@ -1,10 +1,46 @@
 ﻿@page
 @model UserManagerModel
-
+@using UserManager.Enums
 
 <p>It's user manager page</p>
+<p>@Model.randomInt</p>
 
+
+<form method="post" asp-page-handler="Block">
+    <button type="submit">Block</button>
+</form>
 
 <form method="post" asp-page-handler="Logout">
     <button type="submit">LogOut</button>
 </form>
+
+
+@if (TempData["Status"] is int statusCode)
+{
+
+    // since tempdata will be cleared only after the data is read 
+    // check the instance that is saved as statusmessage enum
+    var status = (StatusMessageEnum)statusCode;
+    if(status != StatusMessageEnum.SuccessRegister && status != StatusMessageEnum.AccountBlocked && status != StatusMessageEnum.EmailAlreadyExist)
+    {
+        
+        var (text, color) = StatusMessage.Get(status);
+
+        <div id="status-toast" class="toast position-fixed top-0 end-0 m-3 text-bg-@color"
+             role="alert" data-bs-delay="3000" data-bs-animation="true">
+            <div class="toast-body">@text</div>
+        </div>
+    }
+}
+
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const toast = document.getElementById("status-toast");
+
+        // the pop up message in the top right corner
+        if (toast) new bootstrap.Toast(toast).show();
+    </script>
+}

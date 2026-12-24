@@ -1,6 +1,10 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel;
+using System.Data.Common;
+using System.Diagnostics;
+using System.Net.NetworkInformation;
 using System.Security.Claims;
 using UserManager.Data.Models;
 namespace UserManager.Services
@@ -18,40 +22,32 @@ namespace UserManager.Services
 
         public async Task<IEnumerable<IdentityError>?> RegisterAsync(AppUser user, string password)
         {
-            try
+            var result = await _userManager.CreateAsync(user, password);
+            if (result.Succeeded)
             {
-                var result = await _userManager.CreateAsync(user, password);
-
-                if (result.Succeeded)
-                {
-                    return null;
-                }
-                return result.Errors;
+                return null;
             }
-            catch (DbUpdateException ex) when (ex.InnerException is SqliteException {  SqliteExtendedErrorCode: 2067})
-            {
-                return new List<IdentityError>() { new IdentityError { Description = "This email already exist." } };
-            }
+            return result.Errors;
+            
         }
 
         public async Task<string?> LogInAsync(string email , string password , bool rememberMe)
         {
-            var user = await _userManager.FindByEmailAsync(email);
+             var user = await _userManager.FindByEmailAsync(email);
 
-            if(user is null || !await _userManager.CheckPasswordAsync(user,password))
-            {
+             if (user is null || !await _userManager.CheckPasswordAsync(user, password))
+             {
                 return "Wrong email or password";
-            }
+             }
 
-            if (user.IsBlocked)
-            {
+             if (user.IsBlocked)
+             {
                 return "Your account is blocked!";
-            }
-
-            user.LastLoginTime = DateTime.UtcNow;
-            await _userManager.UpdateAsync(user);
-            await _singinManager.SignInAsync(user, rememberMe);
-            return null;
+             }
+             user.LastLoginTime = DateTime.UtcNow;
+             await _userManager.UpdateAsync(user);
+             await _singinManager.SignInAsync(user, rememberMe);
+             return null;
         }
 
 
@@ -63,7 +59,54 @@ namespace UserManager.Services
 
         public async void LogoutAsync()
         {
-            await _singinManager.SignOutAsync();
+            await _singinManager.SignOutAsync();         
+        }
+
+
+
+
+
+        public async Task<List<AppUserViewModel>?> GetUsersAsync()
+        {
+            try
+            {
+                return await _userManager.Users
+                    .OrderByDescending(u => u.LastLoginTime)
+                    .Select(u => new AppUserViewModel
+                    {
+                        Id = u.Id,
+                        FullName = u.LastName == null ? u.FirstName : u.LastName + ", " + u.FirstName,
+                        Email = u.Email!,
+                        Details = u.Occupation == null 
+                            ? u.Company == null 
+                            ? "N/A" : u.Occupation
+                            : u.Occupation + ", " + u.Company,
+                        Status = u.IsBlocked ? "Blocked" : u.EmailConfirmed ? "Active" : "Unverified",
+                        LastLoginTime = u.LastLoginTime,
+                        RegistrationTime = u.RegistrationTime
+                    }).ToListAsync();
+            }
+            catch (DbException) 
+            {
+                return null;
+            }
+        }
+
+
+        public async Task<int?> BlockUsersAsync(List<string> usersId)
+        {
+            try
+            {
+                // ExecuteUpdate async craetes one whole sql query to the database
+                int rows = await _userManager.Users.Where(u => usersId.Contains(u.Id))
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsBlocked, true));
+                return rows;
+            }
+            catch ( Exception ex) when (ex is DbException or DbUpdateException)
+            {
+                return null;
+            }
+            
         }
     }
 }

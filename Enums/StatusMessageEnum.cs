@@ -7,7 +7,8 @@
         UsersBlocked,
         UsersUnblocked,
         AccountBlocked,
-        SomthingWentWrong
+        SomethingWentWrong,
+        EmailAlreadyExist
     }
     public static class StatusMessage
     {
@@ -18,7 +19,8 @@
             StatusMessageEnum.UsersDeletion => ("Users deleted", "success"),
             StatusMessageEnum.UsersUnblocked => ("Users unlblocked" , "success"),
             StatusMessageEnum.AccountBlocked => ("Your account is blocked!", "danger"),
-            StatusMessageEnum.SomthingWentWrong => ("Something is went wrong. Please try again!", "danger")
+            StatusMessageEnum.SomethingWentWrong => ("Something is went wrong. Please try again!", "danger"),
+            StatusMessageEnum.EmailAlreadyExist => ("This account with this email is already exist!", "danger")
         };
     }
 }
