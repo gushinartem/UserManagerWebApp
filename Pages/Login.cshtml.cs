@@ -50,9 +50,8 @@ namespace UserManager.Pages
                 ModelState.AddModelError(string.Empty, error);
                 return Page();
             }
-            catch (Exception ex) when (ex is DbException or DbUpdateException)
+            catch (Exception)
             {
-                Console.WriteLine("exception");
                 TempData["Status"] = (int)StatusMessageEnum.SomethingWentWrong;
                 return Page();
             }

@@ -1,18 +1,101 @@
 ﻿@page
 @model UserManagerModel
 @using UserManager.Enums
+@using UserManager.Helpers
+@using System.Globalization
 
-<p>It's user manager page</p>
-<p>@Model.randomInt</p>
+
+@*
+    hidden div for updating the filters on page
+*@
+<div id="filter-data"
+     data-filter-text="@TempData["filter-text"]"
+     data-filter-status="@TempData["filter-status"]">
+</div>
 
 
-<form method="post" asp-page-handler="Block">
-    <button type="submit">Block</button>
+<div id="page-content">
+<form method="post">
+
+
+        <div class="d-flex flex-wrap gap-2 p-2 bg-body-tertiary border rounded" role="toolbar">
+        <button type="submit" asp-page-handler="Block" class="btn btn-outline-primary" title="Block selected users">
+            <img src="~/icons/lock.svg" width="16" height="16" class="blue-img"/> Block
+        </button>
+        <button type="submit" asp-page-handler="Unblock" class="btn btn-outline-primary"
+                title="Unblock selected users">
+            <img src="~/icons/unlock.svg" width="16" height="16" class="blue-img"/>
+        </button>
+        <button type="submit" asp-page-handler="Delete" class="btn btn-outline-danger"
+                title="Delete selected users">
+            <img src="~/icons/trash.svg" width="16" height="16" class="red-img"/>
+        </button>
+        <button id="btn-cleanup" type="submit" asp-page-handler="CleanUp" class="btn btn-outline-danger"
+                title="Delete unverified users">
+            <img src="~/icons/cleanup.svg" width="16" height="16" class="red-img"/>
+        </button>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        <input name="FilterText" type="search" id="filter-text" class="form-control w-auto" placeholder="Filter by name or email" />
+        <select name="FilterStatus" id="filter-status" class="form-select w-auto">
+            <option value="">All statuses</option>
+            <option>Active</option>
+            <option>Blocked</option>
+            <option>Unverified</option>
+        </select>
+    </div>
+
+
+    <div class="table-responsive">
+        <table id="users-table" class="table table-hover align-middle">
+            <colgroup>
+                <col style="width: 4%" />   @* checkbox *@
+                <col style="width: 24%" />  @* name *@
+                <col style="width: 26%" />  @* email *@
+                <col style="width: 12%" />  @* status *@
+                <col style="width: 17%" />  @* last login time *@
+                <col style="width: 17%" />  @* registered time *@
+            </colgroup>
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="select-all" class="form-check-input" /></th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Last login</th>
+                    <th>Registered</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr data-status="@user.Status" class="@(user.Status == "Blocked" ? "blocked-row" : "")">
+                        <td>
+                            <input type="checkbox" name="checkedUserIds" value="@user.Id"
+                                   class="form-check-input row-check" />
+                        </td>
+                        <td class="search-name">
+                            <div class="@(user.Status == "Blocked" ? "text-decoration-line-through" : "")">@user.FullName</div>
+                            <small class="text-body-secondary">@user.Details</small>
+                        </td>
+                        <td class="search-email">@user.Email</td>
+                        <td>@user.Status</td>
+                        <td title="@(user.LastLoginTime?.ToString("MMMM d, yyyy HH:mm:ss", CultureInfo.InvariantCulture) ?? "-" )">@TimeAgoHelper.Format(user.LastLoginTime)</td>
+                        <td>@user.RegistrationTime.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </form>
+
 
 <form method="post" asp-page-handler="Logout">
     <button type="submit">LogOut</button>
 </form>
+
+</div>
 
 
 @if (TempData["Status"] is int statusCode)
@@ -42,5 +125,105 @@
 
         // the pop up message in the top right corner
         if (toast) new bootstrap.Toast(toast).show();
+
+ 
+        
+        $(function () {
+            
+
+
+            // get DOM elements
+            const $selectAll = $("#select-all");
+            const $rows = $(".row-check");
+            const $filterText = $("#filter-text");
+            const $filterStatus = $("#filter-status");
+            const $filterData = $("#filter-data");
+            const $cleanupBtn = $("#btn-cleanup");
+
+
+
+
+
+
+
+            const $visible = () => $rows.filter(":visible");
+
+            function updateFilters(){
+                $filterText.val($filterData.data("filter-text"));
+                $filterStatus.val($filterData.data("filter-status"));
+            }
+
+
+            // update all checkboxes on each checkbox change
+            function updateChecks(){
+                const count = $visible().filter(":checked").length;
+                const isAll = (count == 0) ? false : $visible().length === count;
+
+                $selectAll.prop("checked"  , isAll);
+                $selectAll.prop("indeterminate", count > 0 && !isAll )
+            }
+
+            function applyFilters(){
+                const text = $filterText.val().trim().toLowerCase();
+                const status = $filterStatus.val();
+                $rows.closest("tr").each(function () {
+                    const email = $(this).find(".search-email").text().trim().toLowerCase();
+                    const name = $(this).find(".search-name").text().trim().toLowerCase();
+
+                    // checking whether name or email corresponds to filter 
+                    const nameMatches = name.startsWith(text) ||  name.split(", ").some(part => part.startsWith(text) || text == "");
+                    const emailMatches = email.startsWith(text) || text == "";
+
+                    // should this row be visible or not
+                    let show = false;
+                    if( status == ""){
+                        show = (nameMatches || emailMatches)
+                    }
+                    else{
+                        show = (nameMatches || emailMatches) && $(this).data("status") == status;
+                    }
+                   
+
+                    $(this).toggle(show);
+
+                    // uncheck all rows which aren't shown
+                    
+                    if(!show) $(this).find(".row-check").prop("checked" , false);
+                });
+                updateChecks();
+            }
+
+            $selectAll.on("change", function () {
+                $rows.prop("checked", this.checked);
+            })
+
+            
+            $rows.on("change" ,updateChecks);
+
+            // apply filters on change input and select
+            $filterText.on("input" , applyFilters);
+            $filterStatus.on("change" , applyFilters);
+
+
+            $cleanupBtn.on("click" , function () {
+
+                $visible().css("visibility" ,"hidden");
+
+                $visible().each(function () {
+                    $(this).prop("checked" , true);
+                })
+            });
+
+
+
+            updateChecks();
+            updateFilters();
+            applyFilters();
+
+
+            // add a class to main div to make it visible after all filters are applied
+            $("#page-content").addClass("page-loaded");
+        });
+
     </script>
 }

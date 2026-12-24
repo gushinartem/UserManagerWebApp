@@ -20,7 +20,8 @@
             StatusMessageEnum.UsersUnblocked => ("Users unlblocked" , "success"),
             StatusMessageEnum.AccountBlocked => ("Your account is blocked!", "danger"),
             StatusMessageEnum.SomethingWentWrong => ("Something is went wrong. Please try again!", "danger"),
-            StatusMessageEnum.EmailAlreadyExist => ("This account with this email is already exist!", "danger")
+            StatusMessageEnum.EmailAlreadyExist => ("This account with this email is already exist!", "danger"),
+            _ => ("Just something" , "success")
         };
     }
 }

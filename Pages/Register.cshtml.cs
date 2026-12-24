@@ -70,7 +70,7 @@ namespace UserManager.Pages
             {
                 TempData["Status"] = (int)StatusMessageEnum.EmailAlreadyExist;
             }
-            catch(Exception ex)
+            catch(Exception)
             {
                 TempData["Status"] = (int)StatusMessageEnum.SomethingWentWrong;
             }

@@ -29,3 +29,46 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+.btn .bi {
+    display: inline-block;
+    width: 1em;
+}
+
+.btn-outline-primary .blue-img {
+    filter: brightness(0) saturate(100%) invert(31%) sepia(98%) saturate(1900%) hue-rotate(206deg);
+}
+
+.btn-outline-primary:hover .blue-img {
+    filter: brightness(0) invert(1);
+}
+
+.btn-outline-danger .red-img {
+    filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(338deg) brightness(104%) contrast(97%);
+}
+
+.btn-outline-danger:hover .red-img {
+    filter: brightness(0) invert(1);
+}
+
+.table .blocked-row > td {
+    color: var(--bs-secondary-color);
+}
+
+
+#users-table {
+    table-layout: fixed;
+    min-width: 900px;
+}
+
+#users-table td {
+    overflow-wrap: anywhere;
+}
+
+#page-content {
+    visibility: hidden;
+}
+
+#page-content.page-loaded {
+    visibility: visible;
+}

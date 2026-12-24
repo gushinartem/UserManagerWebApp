@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Data.Common;
 using System.Diagnostics;
 using System.Net.NetworkInformation;
+using System.Reflection.Metadata.Ecma335;
 using System.Security.Claims;
 using UserManager.Data.Models;
 namespace UserManager.Services
@@ -57,7 +58,7 @@ namespace UserManager.Services
         }
 
 
-        public async void LogoutAsync()
+        public async Task LogoutAsync()
         {
             await _singinManager.SignOutAsync();         
         }
@@ -68,9 +69,7 @@ namespace UserManager.Services
 
         public async Task<List<AppUserViewModel>?> GetUsersAsync()
         {
-            try
-            {
-                return await _userManager.Users
+            return await _userManager.Users
                     .OrderByDescending(u => u.LastLoginTime)
                     .Select(u => new AppUserViewModel
                     {
@@ -85,28 +84,32 @@ namespace UserManager.Services
                         LastLoginTime = u.LastLoginTime,
                         RegistrationTime = u.RegistrationTime
                     }).ToListAsync();
-            }
-            catch (DbException) 
-            {
-                return null;
-            }
         }
 
 
-        public async Task<int?> BlockUsersAsync(List<string> usersId)
+
+        // ExecuteUpdate async craetes one whole sql query to the database
+        public async Task<int> BlockUsersAsync(List<string> usersId)
         {
-            try
-            {
-                // ExecuteUpdate async craetes one whole sql query to the database
-                int rows = await _userManager.Users.Where(u => usersId.Contains(u.Id))
-                .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsBlocked, true));
-                return rows;
-            }
-            catch ( Exception ex) when (ex is DbException or DbUpdateException)
-            {
-                return null;
-            }
-            
+                return await _userManager.Users.Where(u => usersId.Contains(u.Id))
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsBlocked, true)); 
+        }
+        public async Task<int> UnBlockUsers(List<string> usersId)
+        {
+            return await _userManager.Users.Where(u => usersId.Contains(u.Id))
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsBlocked, false));
+        }
+
+        public async Task<int> DeleteUsersAsync(List<string> usersId)
+        {
+            return await _userManager.Users.Where(u => usersId.Contains(u.Id))
+                .ExecuteDeleteAsync();
+        }
+
+        public async Task<int> DeleteUnverifiedUsersAsync(List<string> usersId)
+        {
+            return await _userManager.Users.Where(u => usersId.Contains(u.Id) && !u.EmailConfirmed && !u.IsBlocked)
+                .ExecuteDeleteAsync();
         }
     }
 }
