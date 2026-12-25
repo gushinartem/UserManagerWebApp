@@ -2,10 +2,19 @@
 {
     public enum StatusMessageEnum
     {
-        SuccessRegister,
-        UsersDeletion,
+        UserDeleted,
+        UserUnverifiedDeleted,
+        UserBlocked,
+        UserUnblocked,
+
+
+        UsersDeleted,
+        UsersUnverifiedDeleted,
         UsersBlocked,
         UsersUnblocked,
+
+
+        SuccessRegister,
         AccountBlocked,
         SomethingWentWrong,
         EmailAlreadyExist
@@ -16,8 +25,13 @@
         {
             StatusMessageEnum.SuccessRegister =>("You are successfully registered", "success"),
             StatusMessageEnum.UsersBlocked => ("Users blocked", "success"),
-            StatusMessageEnum.UsersDeletion => ("Users deleted", "success"),
+            StatusMessageEnum.UsersDeleted => ("Users deleted", "success"),
+            StatusMessageEnum.UsersUnverifiedDeleted => ("Unverified users deleted", "success"),
             StatusMessageEnum.UsersUnblocked => ("Users unlblocked" , "success"),
+            StatusMessageEnum.UserBlocked => ("User blocked", "success"),
+            StatusMessageEnum.UserDeleted => ("User deleted", "success"),
+            StatusMessageEnum.UserUnverifiedDeleted => ("Unverified user deleted", "success"),
+            StatusMessageEnum.UserUnblocked => ("User unlblocked", "success"),
             StatusMessageEnum.AccountBlocked => ("Your account is blocked!", "danger"),
             StatusMessageEnum.SomethingWentWrong => ("Something is went wrong. Please try again!", "danger"),
             StatusMessageEnum.EmailAlreadyExist => ("This account with this email is already exist!", "danger"),

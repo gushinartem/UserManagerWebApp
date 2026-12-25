@@ -10,7 +10,9 @@
 *@
 <div id="filter-data"
      data-filter-text="@TempData["filter-text"]"
-     data-filter-status="@TempData["filter-status"]">
+     data-filter-status="@TempData["filter-status"]"
+     data-filter-login="@TempData["filter-login"]"
+     data-filter-register="@TempData["filter-register"]">
 </div>
 
 
@@ -18,7 +20,7 @@
 <form method="post">
 
 
-        <div class="d-flex flex-wrap gap-2 p-2 bg-body-tertiary border rounded" role="toolbar">
+    <div class="d-flex flex-wrap gap-2 p-2 bg-body-tertiary border rounded" role="toolbar">
         <button type="submit" asp-page-handler="Block" class="btn btn-outline-primary" title="Block selected users">
             <img src="~/icons/lock.svg" width="16" height="16" class="blue-img"/> Block
         </button>
@@ -34,9 +36,6 @@
                 title="Delete unverified users">
             <img src="~/icons/cleanup.svg" width="16" height="16" class="red-img"/>
         </button>
-    </div>
-
-    <div class="d-flex flex-wrap gap-2 mb-2">
         <input name="FilterText" type="search" id="filter-text" class="form-control w-auto" placeholder="Filter by name or email" />
         <select name="FilterStatus" id="filter-status" class="form-select w-auto">
             <option value="">All statuses</option>
@@ -44,7 +43,25 @@
             <option>Blocked</option>
             <option>Unverified</option>
         </select>
+        <select name="FilterLogin" id="filter-login" class="form-select w-auto">
+            <option value="">Last login: any time</option>
+            <option value="1">Last login: past 24 hours</option>
+            <option value="2">Last login: past 2 days</option>
+            <option value="7">Last login: past 7 days</option>
+            <option value="30">Last login: past 30 days</option>
+            <option value="31">Last login: more than 30 days</option>
+        </select>
+        <select name="FilterRegister" id="filter-register" class="form-select w-auto">
+            <option value="">Registered: any time</option>
+            <option value="1">Registered: past 24 hours</option>
+            <option value="2">Registered: past 2 days</option>
+            <option value="7">Registered: past 7 days</option>
+            <option value="30">Registered: past 30 days</option>
+            <option value="31">Registered: more than 30 days</option>
+        </select>
     </div>
+
+    
 
 
     <div class="table-responsive">
@@ -55,38 +72,53 @@
                 <col style="width: 26%" />  @* email *@
                 <col style="width: 12%" />  @* status *@
                 <col style="width: 17%" />  @* last login time *@
-                <col style="width: 17%" />  @* registered time *@
+                <col style="width: 17%" />  @* registration time *@
             </colgroup>
             <thead>
                 <tr>
                     <th><input type="checkbox" id="select-all" class="form-check-input" /></th>
-                    <th>Name</th>
-                    <th>Email</th>
+                    <th class="sortable" data-sort="name">Name <span class="sort-icon"></span></th>
+                    <th class="sortable" data-sort="email">Email <span class="sort-icon"></span></th>
                     <th>Status</th>
-                    <th>Last login</th>
-                    <th>Registered</th>
+                    <th class="sortable" data-sort="login">Last login <span class="sort-icon"></span></th>
+                    <th class="sortable" data-sort="register">Registered <span class="sort-icon"></span></th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="users-table-body">
                 @foreach (var user in Model.Users)
                 {
-                    <tr data-status="@user.Status" class="@(user.Status == "Blocked" ? "blocked-row" : "")">
+                    @*
+                        all data that used in filtration of rows is stored here by data-val attributes
+                    *@
+                    <tr data-login="@(user.LastLoginTime?.ToString("O", CultureInfo.InvariantCulture) ?? "" )"
+                        data-register="@(user.RegistrationTime.ToString("O", CultureInfo.InvariantCulture))"
+                        data-email="@user.Email" 
+                        data-name="@user.FullName" 
+                        data-status="@user.Status" 
+                    
+                        class="@(user.Status == "Blocked" ? "blocked-row" : "")">
                         <td>
                             <input type="checkbox" name="checkedUserIds" value="@user.Id"
                                    class="form-check-input row-check" />
                         </td>
-                        <td class="search-name">
+                        <td>
                             <div class="@(user.Status == "Blocked" ? "text-decoration-line-through" : "")">@user.FullName</div>
                             <small class="text-body-secondary">@user.Details</small>
                         </td>
-                        <td class="search-email">@user.Email</td>
+                        <td>@user.Email</td>
                         <td>@user.Status</td>
-                        <td title="@(user.LastLoginTime?.ToString("MMMM d, yyyy HH:mm:ss", CultureInfo.InvariantCulture) ?? "-" )">@TimeAgoHelper.Format(user.LastLoginTime)</td>
-                        <td>@user.RegistrationTime.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)</td>
+                        @*
+                            cultureInfo for english title to display
+                        *@
+                        <td  title="@(user.LastLoginTime?.ToString("MMMM d, yyyy HH:mm:ss", CultureInfo.InvariantCulture) ?? "-" )">@TimeAgoHelper.Format(user.LastLoginTime)</td>
+                        <td title="@user.RegistrationTime.ToString("MMMM d, yyyy HH:mm:ss", CultureInfo.InvariantCulture)">@user.RegistrationTime.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)</td>
                     </tr>
                 }
             </tbody>
         </table>
+
+
+        <div style="display:none"id="cleanup-div"></div>
     </div>
 </form>
 
@@ -131,14 +163,21 @@
         $(function () {
             
 
+            let sortColumn = null;
+            let sortDirection = "asc";
+
 
             // get DOM elements
+            const $tableBody = $("#users-table-body");
             const $selectAll = $("#select-all");
             const $rows = $(".row-check");
             const $filterText = $("#filter-text");
             const $filterStatus = $("#filter-status");
             const $filterData = $("#filter-data");
             const $cleanupBtn = $("#btn-cleanup");
+            const $cleanupDiv = $("#cleanup-div");
+            const $filterLogin = $("#filter-login");
+            const $filterRegister = $("#filter-register")
 
 
 
@@ -151,6 +190,8 @@
             function updateFilters(){
                 $filterText.val($filterData.data("filter-text"));
                 $filterStatus.val($filterData.data("filter-status"));
+                $filterLogin.val($filterData.data("filter-login"));
+                $filterRegister.val($filterData.data("filter-register"));
             }
 
 
@@ -164,23 +205,34 @@
             }
 
             function applyFilters(){
+
                 const text = $filterText.val().trim().toLowerCase();
                 const status = $filterStatus.val();
+                const filterLogin = $filterLogin.val();
+                const filterRegister = $filterRegister.val();
+
                 $rows.closest("tr").each(function () {
-                    const email = $(this).find(".search-email").text().trim().toLowerCase();
-                    const name = $(this).find(".search-name").text().trim().toLowerCase();
+
+                    // receive all data-val attributes of each row of table
+                    const email = $(this).data("email").trim().toLowerCase();
+                    const name = $(this).data("name").trim().toLowerCase();
+                    const loginTime = $(this).data("login");
+                    const registerTime = $(this).data("register");
+
 
                     // checking whether name or email corresponds to filter 
                     const nameMatches = name.startsWith(text) ||  name.split(", ").some(part => part.startsWith(text) || text == "");
                     const emailMatches = email.startsWith(text) || text == "";
-
+                    const filterLoginMatches = IsWithin(loginTime , filterLogin);
+                    const filterRegisterMatches = IsWithin(registerTime , filterRegister);
                     // should this row be visible or not
                     let show = false;
                     if( status == ""){
-                        show = (nameMatches || emailMatches)
+                        show = (nameMatches || emailMatches) && filterLoginMatches && filterRegisterMatches;
+                            
                     }
                     else{
-                        show = (nameMatches || emailMatches) && $(this).data("status") == status;
+                        show = (nameMatches || emailMatches) && $(this).data("status") == status && filterLoginMatches && filterRegisterMatches;
                     }
                    
 
@@ -191,34 +243,128 @@
                     if(!show) $(this).find(".row-check").prop("checked" , false);
                 });
                 updateChecks();
+                updateNoResults()
             }
 
-            $selectAll.on("change", function () {
-                $rows.prop("checked", this.checked);
-            })
 
-            
+
+            // if there is no visible results
+            function updateNoResults() {
+                const hasResults = $visible().length > 0;
+
+                $tableBody.find(".no-results-row").remove();
+
+                if (!hasResults) {
+                    $("<tr>", {
+                        class: "no-results-row"
+                    }).append(
+                        $("<td>", {
+                            colspan: 6,
+                            class: "text-center text-body-secondary py-4"
+                        }).text("No results")
+                    ).appendTo($tableBody);
+                }
+            }
+
+
+
+            // function for checking do some date is within some period
+            function IsWithin(date, days){
+                if (days === "") return true;
+                if (!date) return false;
+
+                const difference = Date.now() - Date.parse(date);
+                const thirtyDays = 30 * 24 * 60 * 60 * 1000;
+
+                if (days === "31") return difference > thirtyDays;
+
+                return difference >= 0 && difference <= Number(days) * 86400000;
+            }
+
+
+            // on select-all checkbox , to turn every on or off
+            $selectAll.on("change", function () {
+                $visible().prop("checked", this.checked);
+            })
             $rows.on("change" ,updateChecks);
+
+
 
             // apply filters on change input and select
             $filterText.on("input" , applyFilters);
             $filterStatus.on("change" , applyFilters);
-
+            $filterLogin.on("change" , applyFilters);
+            $filterRegister.on("change", applyFilters);
 
             $cleanupBtn.on("click" , function () {
+                $cleanupDiv.empty();
 
-                $visible().css("visibility" ,"hidden");
 
                 $visible().each(function () {
-                    $(this).prop("checked" , true);
+                    const id = $(this).val();
+
+                    $("<input>", {
+                        type: "hidden",
+                        name: "checkedUserIds",
+                        value: id
+                    }).appendTo($cleanupDiv);
                 })
             });
 
 
 
+
+
+            // clean cleanup-div on each page reload
+            $(window).on("pageshow", () => $cleanupDiv.empty());
             updateChecks();
             updateFilters();
             applyFilters();
+
+
+            // sort by each column
+            $(".sortable").on("click" , function (){
+                const column = $(this).data("sort");
+
+                // if already there is some chosen column , double clicking will make it vise versa
+                if(sortColumn == column){
+                    sortDirection = sortDirection == "asc" ? "desc" : "asc";
+                }
+                // if the column is not specified (on page load)
+                else{
+                    sortColumn = column;
+                    sortDirection = "asc";
+                }
+
+                $(".sort-icon").text("");
+
+
+                $(this).find(".sort-icon").text(
+                    sortDirection == "asc" ? "▲" : "▼"
+                )
+
+                const sortedRows = $visible().closest("tr").get().sort((a,b) => {
+                    const valueA = $(a).data(column);
+                    const valueB = $(b).data(column);
+
+                    const compare = String(valueA ?? "").localeCompare(
+                        String(valueB ?? ""),
+                        "en",
+                        {
+                            numeric: true,
+                            sensivity: "base"
+                        }
+                    );
+
+                    return sortDirection == "asc" ? compare : -compare;
+                });
+                console.log(sortedRows);
+                sortedRows.forEach( item => {
+                    console.log(item);
+                })
+                $tableBody.append(sortedRows);
+
+            });
 
 
             // add a class to main div to make it visible after all filters are applied

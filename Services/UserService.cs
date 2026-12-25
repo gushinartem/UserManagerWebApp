@@ -77,9 +77,10 @@ namespace UserManager.Services
                         FullName = u.LastName == null ? u.FirstName : u.LastName + ", " + u.FirstName,
                         Email = u.Email!,
                         Details = u.Occupation == null 
-                            ? u.Company == null 
-                            ? "N/A" : u.Occupation
-                            : u.Occupation + ", " + u.Company,
+                            ? (u.Company ?? "N/A") 
+                            : u.Company == null
+                                ? u.Occupation
+                                : u.Occupation + ", " + u.Company,
                         Status = u.IsBlocked ? "Blocked" : u.EmailConfirmed ? "Active" : "Unverified",
                         LastLoginTime = u.LastLoginTime,
                         RegistrationTime = u.RegistrationTime
@@ -91,12 +92,12 @@ namespace UserManager.Services
         // ExecuteUpdate async craetes one whole sql query to the database
         public async Task<int> BlockUsersAsync(List<string> usersId)
         {
-                return await _userManager.Users.Where(u => usersId.Contains(u.Id))
+                return await _userManager.Users.Where(u => usersId.Contains(u.Id) && !u.IsBlocked)
                 .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsBlocked, true)); 
         }
         public async Task<int> UnBlockUsers(List<string> usersId)
         {
-            return await _userManager.Users.Where(u => usersId.Contains(u.Id))
+            return await _userManager.Users.Where(u => usersId.Contains(u.Id) && u.IsBlocked)
                 .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsBlocked, false));
         }
 

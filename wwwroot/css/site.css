@@ -72,3 +72,15 @@ body {
 #page-content.page-loaded {
     visibility: visible;
 }
+
+
+.sortable {
+    cursor: pointer;
+    user-select: none;
+}
+
+.sort-icon {
+    display: inline-block;
+    width: 12px;
+    margin-left: 4px;
+}

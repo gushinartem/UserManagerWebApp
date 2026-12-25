@@ -33,6 +33,12 @@ namespace UserManager.Pages
         [BindProperty]
         public string FilterStatus { get; set; }
 
+        [BindProperty]
+        public string FilterLogin { get; set; }
+
+        [BindProperty]
+        public string FilterRegister { get; set; }
+
         public async Task<IActionResult> OnGetAsync()
         {
             try
@@ -49,7 +55,16 @@ namespace UserManager.Pages
 
         public async Task<IActionResult> OnPostBlock()
         {
-            await _userService.BlockUsersAsync(checkedUserIds);
+            try
+            {
+                int rows = await _userService.BlockUsersAsync(checkedUserIds);
+                if(rows == 1) TempData["Status"] = (int)StatusMessageEnum.UserBlocked;
+                if(rows > 1) TempData["Status"] = (int)StatusMessageEnum.UsersBlocked;
+            }
+            catch (Exception)
+            {
+                TempData["Status"] = (int)StatusMessageEnum.SomethingWentWrong;
+            }
             SetFilters();
             return RedirectToPage();
         }
@@ -57,26 +72,48 @@ namespace UserManager.Pages
 
         public async Task<IActionResult> OnPostUnblock()
         {
-            await _userService.UnBlockUsers(checkedUserIds);
+            try
+            {
+                int rows = await _userService.UnBlockUsers(checkedUserIds);
+                if (rows == 1) TempData["Status"] = (int)StatusMessageEnum.UserUnblocked;
+                if (rows > 1) TempData["Status"] = (int)StatusMessageEnum.UsersUnblocked;
+            }
+            catch (Exception)
+            {
+                TempData["Status"] = (int)StatusMessageEnum.SomethingWentWrong;
+            }
             SetFilters();
             return RedirectToPage();
         }
 
-        public IActionResult OnPostDelete()
+        public async Task<IActionResult> OnPostDelete()
         {
+            try
+            {
+                int rows = await _userService.DeleteUsersAsync(checkedUserIds);
+                if (rows == 1) TempData["Status"] = (int)StatusMessageEnum.UserDeleted;
+                if (rows > 1) TempData["Status"] = (int)StatusMessageEnum.UsersDeleted;
+            }
+            catch (Exception)
+            {
+                TempData["Status"] = (int)StatusMessageEnum.SomethingWentWrong;
+            }
             SetFilters();
             return RedirectToPage();
         }
 
         public async Task<IActionResult> OnPostCleanUp()
         {
-            Console.WriteLine("-------------------------------");
-            foreach(var s in checkedUserIds)
+            try
             {
-                Console.WriteLine(s);
+                int rows = await _userService.DeleteUnverifiedUsersAsync(checkedUserIds);
+                if (rows == 1) TempData["Status"] = (int)StatusMessageEnum.UserUnverifiedDeleted;
+                if (rows > 1) TempData["Status"] = (int)StatusMessageEnum.UsersUnverifiedDeleted;
             }
-            Console.WriteLine("-------------------------------");
-            await _userService.DeleteUnverifiedUsersAsync(checkedUserIds);
+            catch (Exception)
+            {
+                TempData["Status"] = (int)StatusMessageEnum.SomethingWentWrong;
+            }
             SetFilters();
             return RedirectToPage();
         }
@@ -102,6 +139,9 @@ namespace UserManager.Pages
         {
             TempData["filter-status"] = FilterStatus;
             TempData["filter-text"] = FilterText;
+            TempData["filter-login"] = FilterLogin;
+            TempData["filter-register"] = FilterRegister;
+
         }
     }
 
