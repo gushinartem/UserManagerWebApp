@@ -19,7 +19,7 @@ namespace UserManager.Pages
         public string? Token { get; set; }
 
 
-        public bool Success { get; set; }
+        public bool Success { get; set; } = false;
 
         public async Task OnGet()
         {

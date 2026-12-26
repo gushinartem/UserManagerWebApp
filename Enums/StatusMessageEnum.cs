@@ -17,7 +17,8 @@
         SuccessRegister,
         AccountBlocked,
         SomethingWentWrong,
-        EmailAlreadyExist
+        EmailAlreadyExist,
+        SuccessChangePassword
     }
     public static class StatusMessage
     {
@@ -35,6 +36,7 @@
             StatusMessageEnum.AccountBlocked => ("Your account is blocked!", "danger"),
             StatusMessageEnum.SomethingWentWrong => ("Something is went wrong. Please try again!", "danger"),
             StatusMessageEnum.EmailAlreadyExist => ("This account with this email is already exist!", "danger"),
+            StatusMessageEnum.SuccessChangePassword => ("You succefully changed your password", "success"),
             _ => ("Just something" , "success")
         };
     }

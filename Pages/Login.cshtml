@@ -28,7 +28,9 @@
 
 </div>
 
+<a asp-page="/ForgotPassword">Forgot password?</a>
 <a asp-page="Register">Register</a>
+
 
 @if (TempData["Status"] is int statusCode)
 {
@@ -36,7 +38,8 @@
     // since tempdata will be cleared only after the data is read 
     // check the instance that is saved as statusmessage enum
     var status = (StatusMessageEnum)statusCode;
-    if(status == StatusMessageEnum.SuccessRegister || status == StatusMessageEnum.SomethingWentWrong  || status == StatusMessageEnum.AccountBlocked)
+    if(status == StatusMessageEnum.SuccessRegister || status == StatusMessageEnum.SomethingWentWrong  || status == StatusMessageEnum.AccountBlocked
+    || status == StatusMessageEnum.SuccessChangePassword)
     {
         
         var (text, color) = StatusMessage.Get(status);

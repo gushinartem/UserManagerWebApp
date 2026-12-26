@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration.UserSecrets;
 using System.ComponentModel;
 using System.Data.Common;
 using System.Diagnostics;
@@ -64,7 +65,20 @@ namespace UserManager.Services
         }
 
 
+        public async Task<(string userId , string token)?> GetResetPasswordTokenAsync(string email)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user is null) return null;
 
+            return (user.Id, await _userManager.GeneratePasswordResetTokenAsync(user));
+        }
+        public async Task<bool> ResetPasswordAsync(string userId , string token , string password)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user is null) return false;
+            var result = await _userManager.ResetPasswordAsync(user, token, password);
+            return result.Succeeded ? true : false;
+        }
 
 
         public async Task<AppUserViewModel> GetUserAsync(ClaimsPrincipal principal)
