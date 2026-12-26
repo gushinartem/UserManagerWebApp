@@ -65,11 +65,11 @@ body {
     overflow-wrap: anywhere;
 }
 
-#page-content {
+#users-table-body {
     visibility: hidden;
 }
 
-#page-content.page-loaded {
+#page-content.page-loaded #users-table-body {
     visibility: visible;
 }
 
@@ -83,4 +83,32 @@ body {
     display: inline-block;
     width: 12px;
     margin-left: 4px;
+}
+
+.auth-shell {
+    min-height: 560px;
+}
+
+.auth-form-panel {
+    display: flex;
+    align-items: center;
+    padding: clamp(1rem, 3vw, 2.5rem);
+}
+
+.auth-art {
+    min-height: 560px;
+    align-items: end;
+    padding: 3rem;
+    color: #fff;
+    background-color: #244d9b;
+    background-image: linear-gradient(135deg, transparent 49.5%, rgba(255,255,255,.13) 50%, transparent 50.5%), linear-gradient(45deg, transparent 49.5%, rgba(8,28,76,.25) 50%, transparent 50.5%), linear-gradient(135deg, #396cc2, #173875);
+    background-size: 170px 170px, 170px 170px, cover;
+}
+
+.auth-art-copy {
+    max-width: 28rem;
+}
+
+@media (max-width: 991.98px) {
+    .auth-shell { min-height: 0; }
 }

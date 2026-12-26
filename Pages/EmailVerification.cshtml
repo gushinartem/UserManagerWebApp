@@ -2,14 +2,27 @@
 @model UserManager.Pages.EmailVerificationModel
 
 
-<div class="text-center mt-5">
-    @if (Model.Success)
-    {
-        <div class="alert alert-success">Your email was verified successfully.</div>
-    }
-    else
-    {
-        <div class="alert alert-danger">This link is invalid or expired.</div>
-    }
-    <a asp-page="/UserManager" class="btn btn-primary">Continue</a>
+<div class="auth-shell row g-0 overflow-hidden border rounded-3 shadow-sm bg-white my-3">
+    <section class="col-12 col-lg-6 auth-form-panel d-flex align-items-center">
+        <div class="w-100 p-4 p-md-5 text-center">
+            <div class="display-6 text-primary mb-3"><i class="bi @(Model.Success ? "bi-envelope-check" : "bi-envelope-exclamation")" aria-hidden="true"></i></div>
+            <h1 class="h4 mb-3">Email verification</h1>
+            @if (Model.Success)
+            {
+                <div class="alert alert-success">Your email was verified successfully.</div>
+            }
+            else
+            {
+                <div class="alert alert-danger">This link is invalid or expired.</div>
+            }
+            <a asp-page="/UserManager" class="btn btn-primary w-100 mt-2">Continue</a>
+        </div>
+    </section>
+    <aside class="col-lg-6 d-none d-lg-flex auth-art" aria-label="Email verification">
+        <div class="auth-art-copy">
+            <span class="small text-uppercase fw-semibold opacity-75">User Manager</span>
+            <h2 class="h3 mt-3 mb-2">Keep your account details up to date.</h2>
+            <p class="mb-0 opacity-75">Email verification helps confirm your account information.</p>
+        </div>
+    </aside>
 </div>

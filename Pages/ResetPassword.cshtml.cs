@@ -49,10 +49,14 @@ namespace UserManager.Pages
 
         public async Task<IActionResult> OnPost()
         {
+            if (!ModelState.IsValid)
+            {
+                return Page();
+            }
             try
             {
-                await _userService.ResetPasswordAsync(UserId, Token, Password);
-                TempData["Status"] = (int)StatusMessageEnum.SuccessChangePassword;
+                bool status = await _userService.ResetPasswordAsync(UserId, Token, Password);
+                TempData["Status"] = (status == true ? (int)StatusMessageEnum.SuccessChangePassword : (int)StatusMessageEnum.SomethingWentWrong);
             }
             catch (Exception)
             {

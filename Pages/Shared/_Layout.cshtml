@@ -11,8 +11,13 @@
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="icon" href="~/icons/main.svg"/>
 </head>
-<body>
-    <div class="container">
+<body class="bg-body-tertiary">
+    <header class="bg-white border-bottom">
+        <div class="container py-3">
+            <div class="fw-semibold text-dark">User Manager</div>
+        </div>
+    </header>
+    <div class="container py-4">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
