@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq.Expressions;
+using System.Net.Http.Headers;
+using System.Security.Claims;
 using UserManager.Data.Models;
 using UserManager.Enums;
 using UserManager.Services;
@@ -39,11 +41,26 @@ namespace UserManager.Pages
         [BindProperty]
         public string FilterRegister { get; set; }
 
+
+
+        public string? VerifyLink { get; set; }
+
+        public AppUserViewModel CurrentUser { get; set; }
+
+
+
         public async Task<IActionResult> OnGetAsync()
         {
+            
             try
             {
                 Users = await _userService.GetUsersAsync();
+                CurrentUser = await _userService.GetUserAsync(User);
+                var data = await _userService.CreateEmailTokenAsync(User);
+                if(data is not null)
+                {
+                    VerifyLink = Url.Page("/EmailVerification", null, new { userId = data.Value.userId, token = data.Value.token });
+                }
             }
             catch (Exception)
             {

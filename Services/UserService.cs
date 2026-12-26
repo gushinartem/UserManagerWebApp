@@ -67,6 +67,25 @@ namespace UserManager.Services
 
 
 
+        public async Task<AppUserViewModel> GetUserAsync(ClaimsPrincipal principal)
+        {
+            var user = await  _userManager.GetUserAsync(principal);
+            return new AppUserViewModel
+            {
+                Id = user.Id,
+                FullName = user.LastName == null ? user.FirstName : user.LastName + ", " + user.FirstName,
+                Email = user.Email!,
+                Details = user.Occupation == null
+                            ? (user.Company ?? "N/A")
+                            : user.Company == null
+                                ? user.Occupation
+                                : user.Occupation + ", " + user.Company,
+                Status = user.IsBlocked ? "Blocked" : user.EmailConfirmed ? "Active" : "Unverified",
+                LastLoginTime = user.LastLoginTime,
+                RegistrationTime = user.RegistrationTime
+            };
+        }
+
         public async Task<List<AppUserViewModel>?> GetUsersAsync()
         {
             return await _userManager.Users
@@ -112,5 +131,26 @@ namespace UserManager.Services
             return await _userManager.Users.Where(u => usersId.Contains(u.Id) && !u.EmailConfirmed && !u.IsBlocked)
                 .ExecuteDeleteAsync();
         }
+
+
+        public async Task<(string userId, string token)?> CreateEmailTokenAsync(ClaimsPrincipal principal)
+        {
+            var user = await _userManager.GetUserAsync(principal);
+            if (user is null || user.EmailConfirmed) return null;
+
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            return (user.Id, token);
+        }
+
+        public async Task<bool> ConfirmEmailAsync(string userId, string token)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user is null) return false;
+
+            var result = await _userManager.ConfirmEmailAsync(user, token);
+            return result.Succeeded;
+        }
+
+
     }
 }

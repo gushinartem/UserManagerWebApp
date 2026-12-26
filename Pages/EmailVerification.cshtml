@@ -1,4 +1,15 @@
 ﻿@page
 @model UserManager.Pages.EmailVerificationModel
-@{
-}
+
+
+<div class="text-center mt-5">
+    @if (Model.Success)
+    {
+        <div class="alert alert-success">Your email was verified successfully.</div>
+    }
+    else
+    {
+        <div class="alert alert-danger">This link is invalid or expired.</div>
+    }
+    <a asp-page="/UserManager" class="btn btn-primary">Continue</a>
+</div>

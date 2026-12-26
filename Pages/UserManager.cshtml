@@ -5,6 +5,13 @@
 @using System.Globalization
 
 
+
+
+
+
+
+
+
 @*
     hidden div for updating the filters on page
 *@
@@ -16,117 +23,126 @@
 </div>
 
 
-<div id="page-content">
-<form method="post">
 
 
-    <div class="d-flex flex-wrap gap-2 p-2 bg-body-tertiary border rounded" role="toolbar">
-        <button type="submit" asp-page-handler="Block" class="btn btn-outline-primary" title="Block selected users">
-            <img src="~/icons/lock.svg" width="16" height="16" class="blue-img"/> Block
-        </button>
-        <button type="submit" asp-page-handler="Unblock" class="btn btn-outline-primary"
-                title="Unblock selected users">
-            <img src="~/icons/unlock.svg" width="16" height="16" class="blue-img"/>
-        </button>
-        <button type="submit" asp-page-handler="Delete" class="btn btn-outline-danger"
-                title="Delete selected users">
-            <img src="~/icons/trash.svg" width="16" height="16" class="red-img"/>
-        </button>
-        <button id="btn-cleanup" type="submit" asp-page-handler="CleanUp" class="btn btn-outline-danger"
-                title="Delete unverified users">
-            <img src="~/icons/cleanup.svg" width="16" height="16" class="red-img"/>
-        </button>
-        <input name="FilterText" type="search" id="filter-text" class="form-control w-auto" placeholder="Filter by name or email" />
-        <select name="FilterStatus" id="filter-status" class="form-select w-auto">
-            <option value="">All statuses</option>
-            <option>Active</option>
-            <option>Blocked</option>
-            <option>Unverified</option>
-        </select>
-        <select name="FilterLogin" id="filter-login" class="form-select w-auto">
-            <option value="">Last login: any time</option>
-            <option value="1">Last login: past 24 hours</option>
-            <option value="2">Last login: past 2 days</option>
-            <option value="7">Last login: past 7 days</option>
-            <option value="30">Last login: past 30 days</option>
-            <option value="31">Last login: more than 30 days</option>
-        </select>
-        <select name="FilterRegister" id="filter-register" class="form-select w-auto">
-            <option value="">Registered: any time</option>
-            <option value="1">Registered: past 24 hours</option>
-            <option value="2">Registered: past 2 days</option>
-            <option value="7">Registered: past 7 days</option>
-            <option value="30">Registered: past 30 days</option>
-            <option value="31">Registered: more than 30 days</option>
-        </select>
-    </div>
-
-    
-
-
-    <div class="table-responsive">
-        <table id="users-table" class="table table-hover align-middle">
-            <colgroup>
-                <col style="width: 4%" />   @* checkbox *@
-                <col style="width: 24%" />  @* name *@
-                <col style="width: 26%" />  @* email *@
-                <col style="width: 12%" />  @* status *@
-                <col style="width: 17%" />  @* last login time *@
-                <col style="width: 17%" />  @* registration time *@
-            </colgroup>
-            <thead>
-                <tr>
-                    <th><input type="checkbox" id="select-all" class="form-check-input" /></th>
-                    <th class="sortable" data-sort="name">Name <span class="sort-icon"></span></th>
-                    <th class="sortable" data-sort="email">Email <span class="sort-icon"></span></th>
-                    <th>Status</th>
-                    <th class="sortable" data-sort="login">Last login <span class="sort-icon"></span></th>
-                    <th class="sortable" data-sort="register">Registered <span class="sort-icon"></span></th>
-                </tr>
-            </thead>
-            <tbody id="users-table-body">
-                @foreach (var user in Model.Users)
-                {
-                    @*
-                        all data that used in filtration of rows is stored here by data-val attributes
-                    *@
-                    <tr data-login="@(user.LastLoginTime?.ToString("O", CultureInfo.InvariantCulture) ?? "" )"
-                        data-register="@(user.RegistrationTime.ToString("O", CultureInfo.InvariantCulture))"
-                        data-email="@user.Email" 
-                        data-name="@user.FullName" 
-                        data-status="@user.Status" 
-                    
-                        class="@(user.Status == "Blocked" ? "blocked-row" : "")">
-                        <td>
-                            <input type="checkbox" name="checkedUserIds" value="@user.Id"
-                                   class="form-check-input row-check" />
-                        </td>
-                        <td>
-                            <div class="@(user.Status == "Blocked" ? "text-decoration-line-through" : "")">@user.FullName</div>
-                            <small class="text-body-secondary">@user.Details</small>
-                        </td>
-                        <td>@user.Email</td>
-                        <td>@user.Status</td>
-                        @*
-                            cultureInfo for english title to display
-                        *@
-                        <td  title="@(user.LastLoginTime?.ToString("MMMM d, yyyy HH:mm:ss", CultureInfo.InvariantCulture) ?? "-" )">@TimeAgoHelper.Format(user.LastLoginTime)</td>
-                        <td title="@user.RegistrationTime.ToString("MMMM d, yyyy HH:mm:ss", CultureInfo.InvariantCulture)">@user.RegistrationTime.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-
-
-        <div style="display:none"id="cleanup-div"></div>
-    </div>
-</form>
-
-
+@if (Model.VerifyLink is not null)
+{
+    <a href="@Model.VerifyLink" class="btn btn-outline-primary btn-sm">Click to verify</a>
+}
+<div>
+    <p>Hello , @Model.CurrentUser.FullName<span>(@Model.CurrentUser.Email)</span></p>
+</div>
 <form method="post" asp-page-handler="Logout">
     <button type="submit">LogOut</button>
 </form>
 
+
+
+<div id="page-content">
+    <form method="post">
+
+
+        <div class="d-flex flex-wrap gap-2 p-2 bg-body-tertiary border rounded" role="toolbar">
+            <button type="submit" asp-page-handler="Block" class="btn btn-outline-primary" title="Block selected users">
+                <img src="~/icons/lock.svg" width="16" height="16" class="blue-img"/> Block
+            </button>
+            <button type="submit" asp-page-handler="Unblock" class="btn btn-outline-primary"
+                    title="Unblock selected users">
+                <img src="~/icons/unlock.svg" width="16" height="16" class="blue-img"/>
+            </button>
+            <button type="submit" asp-page-handler="Delete" class="btn btn-outline-danger"
+                    title="Delete selected users">
+                <img src="~/icons/trash.svg" width="16" height="16" class="red-img"/>
+            </button>
+            <button id="btn-cleanup" type="submit" asp-page-handler="CleanUp" class="btn btn-outline-danger"
+                    title="Delete unverified users">
+                <img src="~/icons/cleanup.svg" width="16" height="16" class="red-img"/>
+            </button>
+            <input name="FilterText" type="search" id="filter-text" class="form-control w-auto" placeholder="Filter by name or email" />
+            <select name="FilterStatus" id="filter-status" class="form-select w-auto">
+                <option value="">All statuses</option>
+                <option>Active</option>
+                <option>Blocked</option>
+                <option>Unverified</option>
+            </select>
+            <select name="FilterLogin" id="filter-login" class="form-select w-auto">
+                <option value="">Last login: any time</option>
+                <option value="1">Last login: past 24 hours</option>
+                <option value="2">Last login: past 2 days</option>
+                <option value="7">Last login: past 7 days</option>
+                <option value="30">Last login: past 30 days</option>
+                <option value="31">Last login: more than 30 days</option>
+            </select>
+            <select name="FilterRegister" id="filter-register" class="form-select w-auto">
+                <option value="">Registered: any time</option>
+                <option value="1">Registered: past 24 hours</option>
+                <option value="2">Registered: past 2 days</option>
+                <option value="7">Registered: past 7 days</option>
+                <option value="30">Registered: past 30 days</option>
+                <option value="31">Registered: more than 30 days</option>
+            </select>
+        </div>
+
+    
+
+
+        <div class="table-responsive">
+            <table id="users-table" class="table table-hover align-middle">
+                <colgroup>
+                    <col style="width: 4%" />   @* checkbox *@
+                    <col style="width: 24%" />  @* name *@
+                    <col style="width: 26%" />  @* email *@
+                    <col style="width: 12%" />  @* status *@
+                    <col style="width: 17%" />  @* last login time *@
+                    <col style="width: 17%" />  @* registration time *@
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" id="select-all" class="form-check-input" /></th>
+                        <th class="sortable" data-sort="name">Name <span class="sort-icon"></span></th>
+                        <th class="sortable" data-sort="email">Email <span class="sort-icon"></span></th>
+                        <th>Status</th>
+                        <th class="sortable" data-sort="login">Last login <span class="sort-icon"></span></th>
+                        <th class="sortable" data-sort="register">Registered <span class="sort-icon"></span></th>
+                    </tr>
+                </thead>
+                <tbody id="users-table-body">
+                    @foreach (var user in Model.Users)
+                    {
+                        @*
+                            all data that used in filtration of rows is stored here by data-val attributes
+                        *@
+                        <tr data-login="@(user.LastLoginTime?.ToString("O", CultureInfo.InvariantCulture) ?? "" )"
+                            data-register="@(user.RegistrationTime.ToString("O", CultureInfo.InvariantCulture))"
+                            data-email="@user.Email" 
+                            data-name="@user.FullName" 
+                            data-status="@user.Status" 
+                    
+                            class="@(user.Status == "Blocked" ? "blocked-row" : "")">
+                            <td>
+                                <input type="checkbox" name="checkedUserIds" value="@user.Id"
+                                       class="form-check-input row-check" />
+                            </td>
+                            <td>
+                                <div class="@(user.Status == "Blocked" ? "text-decoration-line-through" : "")">@user.FullName</div>
+                                <small class="text-body-secondary">@user.Details</small>
+                            </td>
+                            <td>@user.Email</td>
+                            <td>@user.Status</td>
+                            @*
+                                cultureInfo for english title to display
+                            *@
+                            <td  title="@(user.LastLoginTime?.ToString("MMMM d, yyyy HH:mm:ss", CultureInfo.InvariantCulture) ?? "-" )">@TimeAgoHelper.Format(user.LastLoginTime)</td>
+                            <td title="@user.RegistrationTime.ToString("MMMM d, yyyy HH:mm:ss", CultureInfo.InvariantCulture)">@user.RegistrationTime.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+
+            <div style="display:none"id="cleanup-div"></div>
+        </div>
+    </form>
 </div>
 
 
