@@ -33,9 +33,17 @@ namespace UserManager.Pages
         [BindProperty(SupportsGet = true)]
         public string Token { get; set; }
         
-        public void OnGet()
+        public IActionResult OnGet()
         {
-
+            if (_userService.IsLoggedIn(User))
+            {
+                return RedirectToPage("/usermanager");
+            }
+            if (Token is null || UserId is null)
+            {
+                return RedirectToPage("/Login");
+            }
+            return Page();
         }
 
 

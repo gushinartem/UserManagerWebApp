@@ -39,7 +39,7 @@
     // check the instance that is saved as statusmessage enum
     var status = (StatusMessageEnum)statusCode;
     if(status == StatusMessageEnum.SuccessRegister || status == StatusMessageEnum.SomethingWentWrong  || status == StatusMessageEnum.AccountBlocked
-    || status == StatusMessageEnum.SuccessChangePassword)
+    || status == StatusMessageEnum.SuccessChangePassword || status ==StatusMessageEnum.AccountDeleted)
     {
         
         var (text, color) = StatusMessage.Get(status);

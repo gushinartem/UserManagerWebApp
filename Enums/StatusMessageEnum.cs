@@ -16,6 +16,7 @@
 
         SuccessRegister,
         AccountBlocked,
+        AccountDeleted,
         SomethingWentWrong,
         EmailAlreadyExist,
         SuccessChangePassword
@@ -37,6 +38,7 @@
             StatusMessageEnum.SomethingWentWrong => ("Something is went wrong. Please try again!", "danger"),
             StatusMessageEnum.EmailAlreadyExist => ("This account with this email is already exist!", "danger"),
             StatusMessageEnum.SuccessChangePassword => ("You succefully changed your password", "success"),
+            StatusMessageEnum.AccountDeleted => ("Your account is deleted!" , "danger"),
             _ => ("Just something" , "success")
         };
     }

@@ -25,8 +25,13 @@ namespace UserManager.Pages
         [BindProperty]
         public InputModel Input { get; set; } = null!;
 
-        public void OnGet()
+        public IActionResult OnGet()
         {
+            if (_userService.IsLoggedIn(User))
+            {
+                return RedirectToPage("/usermanager");
+            }
+            return Page();
         }
 
         public async Task<IActionResult> OnPostAsync()

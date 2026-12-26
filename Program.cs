@@ -3,9 +3,12 @@
 
 
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.EntityFrameworkCore;
 using UserManager.Data.DbConnection;
 using UserManager.Data.Models;
+using UserManager.Enums;
 using UserManager.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -79,11 +82,46 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+
+
 app.UseHttpsRedirection();
 
 app.UseStatusCodePagesWithRedirects("/");
 
 app.UseRouting();
+
+// check if the request is going from the blocked user 
+app.Use(async (context, next) =>
+{
+
+    if (context.User.Identity?.IsAuthenticated == true)
+    {
+        var userManager = context.RequestServices.GetRequiredService<UserManager<AppUser>>();
+        var user = await userManager.GetUserAsync(context.User);
+
+        // checking if he's deleted or blocked
+        if (user is null || user.IsBlocked)
+        {
+            await context.RequestServices
+                .GetRequiredService<SignInManager<AppUser>>().SignOutAsync();
+
+
+            // store the status message in tempdata by factory
+            var tempData = context.RequestServices
+                .GetRequiredService<ITempDataDictionaryFactory>().GetTempData(context);
+            tempData["Status"] = (int)(user is null
+                ? StatusMessageEnum.AccountDeleted
+                : StatusMessageEnum.AccountBlocked);
+            tempData.Save();
+
+            // redirect to login page and short-circuit the middleware
+            context.Response.Redirect("/");
+            return;
+        }
+    }
+
+    await next();
+});
 
 app.UseAuthorization();
 

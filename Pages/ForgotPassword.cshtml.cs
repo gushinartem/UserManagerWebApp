@@ -21,8 +21,13 @@ namespace UserManager.Pages
         [Required]
         [MaxLength(256)]
         public string Email { get; set; }
-        public void OnGet()
+        public IActionResult OnGet()
         {
+            if (_userService.IsLoggedIn(User))
+            {
+                return RedirectToPage("/usermanager");
+            }
+            return Page();
         }
 
 
